@@ -1,6 +1,7 @@
 # SkillNet
 
 ### Recruitment & Talent Management Platform
+
 **Software Architecture Coursework | Group Project | Independent Engineering Enhancements**
 
 SkillNet is a full-stack recruitment and talent management platform designed to streamline job postings, candidate applications, recruiter operations, and interview management.
@@ -14,6 +15,7 @@ This branch represents my individual contributions to the original coursework an
 ## Individual Contributions
 
 ### Original Coursework
+
 My contributions included:
 
 - **Project Setup:** Established the initial project structure and development environment based on a four-layer software architecture.
@@ -22,6 +24,7 @@ My contributions included:
 - **Database Structure:** Contributed to relational database design, entity relationships, and application data integration.
 
 ### Post-Coursework Enhancements
+
 Following the completion of the academic project, I independently revisited SkillNet to improve its deployment infrastructure, security, and operational maintainability.
 
 - Containerized the frontend, backend, and SQL Server database.
@@ -50,6 +53,7 @@ Following the completion of the academic project, I independently revisited Skil
 ---
 
 ## Software Architecture
+
 SkillNet follows a four-layer architecture to maintain clear separation between business logic, domain models, infrastructure, and application interfaces.
 
 ```mermaid
@@ -76,15 +80,6 @@ flowchart TD
 | Application | Business logic, services, interfaces and DTOs |
 | Infrastructure | Database access, repositories and external services |
 | Presentation | RESTful API endpoints and application configuration |
-
-### Architectural Principles
-
-- Separation of Concerns
-- Dependency Injection
-- Modular Design
-- Repository Pattern
-- RESTful API Design
-- Layered Architecture
 
 ---
 
@@ -117,6 +112,7 @@ flowchart TD
 ---
 
 ## Deployment Architecture
+
 The application is deployed using three independent Docker containers connected through a dedicated Docker network.
 
 ```mermaid
@@ -134,6 +130,27 @@ flowchart TD
 
     Browser --> Frontend
     Database --> Volume[("skillnet-sql-data")]
+```
+
+### Project Structure
+
+```text
+SkillNet/
+├── SkillNet.Domain/
+├── SkillNet.Application/
+├── SkillNet.Infrastructure/
+├── SkillNet.WebApi/
+├── SkillNet.DemoMigrations/
+├── SkillNet.Tests/
+├── skillnet.client/
+├── Database/
+├── Configuration/
+├── scripts/
+├── Dockerfile.backend
+├── Dockerfile.frontend
+├── nginx.conf
+├── .dockerignore
+└── README.md
 ```
 
 ### Container Configuration
@@ -156,6 +173,7 @@ flowchart TD
 ---
 
 ## Security
+
 The extended implementation includes security improvements across application and database layers.
 
 - JWT-based authentication.
@@ -174,11 +192,13 @@ These improvements provide a stronger security foundation for the local demonstr
 ---
 
 ## CLI Automation
+
 A custom PowerShell-based CLI simplifies local application management.
 
 Once the existing Docker infrastructure has been provisioned, SkillNet can be started, stopped, restarted, and monitored from any directory.
 
 ### Install CLI
+
 From the repository root, using Windows PowerShell:
 
 ```powershell
@@ -229,6 +249,7 @@ The CLI does not modify or remove unrelated Docker resources.
 - A web browser
 
 ### Initial Setup
+
 The initial deployment requires provisioning the database container, Docker network, persistent volume, application database identity, and runtime configuration.
 
 Database setup and security documentation are available in:
@@ -265,89 +286,14 @@ After the containers have been provisioned, follow the [CLI documentation](scrip
 
 ---
 
-## Testing and Validation
-The following results were recorded during the independent enhancement phase. They describe prior checks, not tests rerun for this README update. The PowerShell tests use isolated mocks; they do not start real containers or modify the user profile.
-
-| Test Suite | Reported Result |
-| --- | --- |
-| Backend automated tests | 40 passed |
-| Frontend automated tests | 3 passed |
-| PowerShell CLI tests | 20 passed |
-| Backend compilation | Passed |
-| Frontend production build | Passed |
-
-### Reported Manual Runtime Validation
-
-The project owner reported successful validation of:
-
-- SQL Server container connectivity.
-- Database initialization and reference-data seeding.
-- Restricted database identity authentication.
-- Backend-to-database communication.
-- Candidate registration and login.
-- JWT-authenticated API requests.
-- Frontend and backend integration.
-- Browser-based application access.
-
-Manual CLI installation and a complete start/stop/restart cycle still require verification on the target laptop. CLI probes check SQL listener readiness, HTTP service reachability and Nginx proxy routing; they do not authenticate to the database or validate complete database-backed workflows. Sign in and exercise a representative workflow before a demonstration.
-
----
-
-## Project Structure
-
-```text
-SkillNet/
-├── SkillNet.Domain/
-├── SkillNet.Application/
-├── SkillNet.Infrastructure/
-├── SkillNet.WebApi/
-├── SkillNet.DemoMigrations/
-├── SkillNet.Tests/
-├── skillnet.client/
-├── Database/
-├── Configuration/
-├── scripts/
-├── Dockerfile.backend
-├── Dockerfile.frontend
-├── nginx.conf
-├── .dockerignore
-└── README.md
-```
-
----
-
-## Known Limitations
-
-- Frontend dependency advisories remain open; see the [security and runtime handoff](Database/SECURITY-RUNTIME.md).
-- Database-backed authorization, ownership boundaries and concurrent token/session operations need further integration testing.
-- Resume and profile image persistence across container replacement still requires dedicated upload storage.
-- Previously tracked uploads require a privacy review before public distribution.
-- The standalone interview scheduling page is a UI preview; use the hiring dashboard workflow and verify it before presenting.
-- AI capabilities and accuracy have not been validated for this demonstration; no AI accuracy or production-readiness claim is made.
-
-## Roadmap
-
-- Introduce Docker Compose for reproducible infrastructure provisioning.
-- Implement dedicated application health-check endpoints.
-- Establish persistent application upload storage.
-- Resolve outstanding frontend dependency advisories.
-- Review and remove previously tracked personal uploads.
-- Expand database-backed integration and end-to-end tests.
-- Introduce CI/CD pipelines using GitHub Actions.
-- Improve production deployment configuration.
-
----
-
 ## Project Status
-The project owner has verified containerized registration, login, JWT authentication, database connectivity and browser access in a local development and demonstration environment. This does not establish that every module or authorization boundary has passed end-to-end testing.
 
-This implementation serves as a practical exploration of software architecture, full-stack development, application security, containerization, and DevOps automation.
-
-It is not currently intended for public production deployment.
+Registration, login, JWT authentication, database connectivity and browser access have been manually verified in the local containerized environment. Further validation is required before production deployment.
 
 ---
 
 ## Acknowledgements
+
 SkillNet was originally developed collaboratively as part of the Software Architecture module coursework.
 
 The original application reflects the collective contributions of the project team. This branch documents my individual coursework contributions and independent post-coursework engineering enhancements.
