@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { createContext, useState, useEffect, useContext } from 'react';
 
 const AuthContext = createContext(null);
@@ -7,11 +8,13 @@ export const AuthProvider = ({ children }) => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
+        const expire = () => setUser(null);
+        window.addEventListener('skillnet:session-expired', expire);
         const initializeAuth = async () => {
             const token = localStorage.getItem('token');
             if (token) {
                 try {
-                    const response = await fetch('/api/auth/me', {
+                    const response = await apiFetch('/api/auth/me', {
                         headers: {
                             'Authorization': `Bearer ${token}`
                         }
@@ -38,6 +41,7 @@ export const AuthProvider = ({ children }) => {
         };
 
         initializeAuth();
+        return () => window.removeEventListener('skillnet:session-expired', expire);
     }, []);
 
     const performTokenRefresh = async () => {
@@ -45,7 +49,7 @@ export const AuthProvider = ({ children }) => {
         if (!refreshToken) return false;
 
         try {
-            const response = await fetch('/api/auth/refresh-token', {
+            const response = await apiFetch('/api/auth/refresh-token', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -59,7 +63,7 @@ export const AuthProvider = ({ children }) => {
                 localStorage.setItem('refreshToken', data.refreshToken);
                 
                 // Fetch user data again with new token
-                const meResponse = await fetch('/api/auth/me', {
+                const meResponse = await apiFetch('/api/auth/me', {
                     headers: {
                         'Authorization': `Bearer ${data.token}`
                     }
@@ -78,7 +82,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const login = async (email, password) => {
-        const response = await fetch('/api/auth/login', {
+        const response = await apiFetch('/api/auth/login', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -95,7 +99,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('refreshToken', data.refreshToken);
 
         // Fetch /me to load profile details
-        const meResponse = await fetch('/api/auth/me', {
+        const meResponse = await apiFetch('/api/auth/me', {
             headers: {
                 'Authorization': `Bearer ${data.token}`
             }
@@ -114,7 +118,7 @@ export const AuthProvider = ({ children }) => {
         const refreshToken = localStorage.getItem('refreshToken');
         if (refreshToken) {
             try {
-                await fetch('/api/auth/logout', {
+                await apiFetch('/api/auth/logout', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -132,7 +136,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     const register = async (userData) => {
-        const response = await fetch('/api/auth/register', {
+        const response = await apiFetch('/api/auth/register', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'

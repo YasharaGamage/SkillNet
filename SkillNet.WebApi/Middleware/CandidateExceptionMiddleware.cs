@@ -21,7 +21,7 @@ namespace SkillNet.WebApi.Middleware
             {
                 await _next(context);
             }
-            catch (Exception exception) when (context.Request.Path.StartsWithSegments("/api/candidate"))
+            catch (Exception exception) when (context.Request.Path.StartsWithSegments("/api"))
             {
                 var statusCode = exception switch
                 {
@@ -34,11 +34,11 @@ namespace SkillNet.WebApi.Middleware
 
                 if (statusCode == StatusCodes.Status500InternalServerError)
                 {
-                    _logger.LogError(exception, "Unhandled Candidate API failure for {Path}.", context.Request.Path);
+                    _logger.LogError("Unhandled API failure ({ExceptionType}) for {Path}.", exception.GetType().Name, context.Request.Path);
                 }
 
                 var detail = statusCode == StatusCodes.Status500InternalServerError
-                    ? "An unexpected error occurred while processing the Candidate request."
+                    ? "An unexpected error occurred while processing the request."
                     : exception.Message;
 
                 context.Response.StatusCode = statusCode;

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SkillNet.Application.Services;
@@ -7,7 +8,7 @@ namespace SkillNet.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize(Roles = "Admin")] // Temporarily disabled for frontend testing
+    [Authorize(Roles = "Admin")]
     public class SystemConfigurationController : ControllerBase
     {
         private readonly string _connectionString;
@@ -62,7 +63,7 @@ namespace SkillNet.WebApi.Controllers
                         cmd.Parameters.AddWithValue("@Key", config.Key);
                         cmd.ExecuteNonQuery();
                     }
-                    await _auditLogService.LogActionAsync("Update System Setting", "SystemConfiguration", null, null, $"{config.Key}={config.Value}");
+                    await _auditLogService.LogActionAsync("Update System Setting", "SystemConfiguration", null, null, config.Key);
                 }
             }
             return Ok(new { message = "Settings saved successfully!" });

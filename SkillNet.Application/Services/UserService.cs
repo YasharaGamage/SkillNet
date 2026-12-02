@@ -16,7 +16,7 @@ namespace SkillNet.Application.Services
         void LockAccount(string email, DateTime lockoutEnd);
         void SetResetToken(string email, string token, DateTime expiry);
         User? GetUserByResetToken(string token);
-        bool ResetPassword(int userId, string newPasswordHash);
+        bool ResetPassword(int userId, string newPasswordHash, string resetToken);
     }
 
     public class UserService(IConfiguration config) : IUserService
@@ -163,7 +163,7 @@ namespace SkillNet.Application.Services
             conn.Open();
             const string query = "UPDATE Users SET ResetToken = @ResetToken, ResetTokenExpiry = @Expiry, UpdatedAt = GETDATE() WHERE Email = @Email";
             using var cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@ResetToken", token);
+            cmd.Parameters.AddWithValue("@ResetToken", JwtTokenService.HashToken(token));
             cmd.Parameters.AddWithValue("@Expiry", expiry);
             cmd.Parameters.AddWithValue("@Email", email);
             cmd.ExecuteNonQuery();
@@ -175,7 +175,7 @@ namespace SkillNet.Application.Services
             conn.Open();
             const string query = "SELECT * FROM Users WHERE ResetToken = @ResetToken";
             using var cmd = new SqlCommand(query, conn);
-            cmd.Parameters.AddWithValue("@ResetToken", token);
+            cmd.Parameters.AddWithValue("@ResetToken", JwtTokenService.HashToken(token));
             using var reader = cmd.ExecuteReader();
             if (reader.Read())
             {
@@ -184,15 +184,22 @@ namespace SkillNet.Application.Services
             return null;
         }
 
-        public bool ResetPassword(int userId, string newPasswordHash)
+        public bool ResetPassword(int userId, string newPasswordHash, string resetToken)
         {
             using var conn = new SqlConnection(_connectionString);
             conn.Open();
-            const string query = "UPDATE Users SET PasswordHash = @PasswordHash, ResetToken = NULL, ResetTokenExpiry = NULL, UpdatedAt = GETDATE() WHERE UserID = @UserID";
-            using var cmd = new SqlCommand(query, conn);
+            using var transaction = conn.BeginTransaction();
+            const string query = "UPDATE Users SET PasswordHash = @PasswordHash, ResetToken = NULL, ResetTokenExpiry = NULL, UpdatedAt = SYSUTCDATETIME() WHERE UserID = @UserID AND ResetToken = @ResetToken AND ResetTokenExpiry > SYSUTCDATETIME() AND Status = 'Active'";
+            using var cmd = new SqlCommand(query, conn, transaction);
+            cmd.Parameters.AddWithValue("@ResetToken", JwtTokenService.HashToken(resetToken));
             cmd.Parameters.AddWithValue("@PasswordHash", newPasswordHash);
             cmd.Parameters.AddWithValue("@UserID", userId);
-            return cmd.ExecuteNonQuery() > 0;
+            if (cmd.ExecuteNonQuery() != 1) { transaction.Rollback(); return false; }
+            using var revoke = new SqlCommand("UPDATE RefreshTokens SET IsRevoked = 1 WHERE UserID = @UserID", conn, transaction);
+            revoke.Parameters.AddWithValue("@UserID", userId);
+            revoke.ExecuteNonQuery();
+            transaction.Commit();
+            return true;
         }
 
         private static User MapUser(SqlDataReader reader)

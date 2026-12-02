@@ -137,7 +137,7 @@ namespace SkillNet.WebApi.Controllers
                 return NotFound(new { message = "Recruiter profile not found." });
             }
 
-            var jobs = await _jobService.GetRecruiterJobsAsync(recruiterId.Value);
+            var jobs = await _jobService.GetRecruiterJobsAsync(userId);
             return Ok(jobs);
         }
 

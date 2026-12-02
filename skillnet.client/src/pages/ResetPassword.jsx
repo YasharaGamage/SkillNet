@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 
@@ -51,7 +52,7 @@ const ResetPassword = () => {
 
         setLoading(true);
         try {
-            const response = await fetch('/api/auth/reset-password', {
+            const response = await apiFetch('/api/auth/reset-password', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

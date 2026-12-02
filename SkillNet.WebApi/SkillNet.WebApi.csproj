@@ -30,7 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\skillnet.client\skillnet.client.esproj">
+    <ProjectReference Include="..\skillnet.client\skillnet.client.esproj" Condition="'$(BuildFrontend)' != 'false'">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>

@@ -9,6 +9,12 @@ namespace SkillNet.Infrastructure.Data
 
         // Authentication / Existing Reference Entities
         public DbSet<User> Users { get; set; } = null!;
+        public DbSet<Role> Roles { get; set; } = null!;
+        public DbSet<UserRole> UserRoles { get; set; } = null!;
+        public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
+        public DbSet<Department> Departments { get; set; } = null!;
+        public DbSet<AuditLog> AuditLogs { get; set; } = null!;
+        public DbSet<SystemConfiguration> SystemConfigurations { get; set; } = null!;
         public DbSet<Organization> Organizations { get; set; } = null!;
 
         // Candidate Module Entities
@@ -38,15 +44,85 @@ namespace SkillNet.Infrastructure.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+            modelBuilder.HasDefaultSchema("dbo");
 
             // Existing configuration for User
             modelBuilder.Entity<User>(entity =>
             {
-                entity.ToTable("Users", t => t.ExcludeFromMigrations());
+                entity.ToTable("Users");
 
                 entity.HasKey(e => e.UserID);
 
                 entity.Ignore(e => e.UserId);
+                entity.Ignore(e => e.RoleId);
+                entity.Ignore(e => e.IsActive);
+                entity.Property(e => e.Username).HasMaxLength(100);
+                entity.Property(e => e.Email).HasMaxLength(254).IsRequired();
+                entity.HasIndex(e => e.Email).IsUnique();
+                entity.Property(e => e.PasswordHash).HasMaxLength(255).IsRequired();
+                entity.Property(e => e.FirstName).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.LastName).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.Phone).HasMaxLength(30);
+                entity.Property(e => e.Status).HasMaxLength(20).HasDefaultValue("Active");
+                entity.Property(e => e.FailedLoginAttempts).HasDefaultValue(0);
+                entity.Property(e => e.ResetToken).HasMaxLength(255);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+                entity.Property(e => e.UpdatedAt).HasDefaultValueSql("GETUTCDATE()");
+                entity.HasOne<Organization>().WithMany().HasForeignKey(e => e.OrganizationId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne<Department>().WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.NoAction);
+            });
+
+            modelBuilder.Entity<Role>(entity => {
+                entity.ToTable("Roles");
+                entity.HasKey(e => e.RoleId);
+                entity.Property(e => e.RoleId).HasColumnName("RoleID");
+                entity.Property(e => e.RoleName).HasMaxLength(50).IsRequired();
+                entity.HasIndex(e => e.RoleName).IsUnique();
+                entity.Property(e => e.Description).HasMaxLength(500);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+            });
+            modelBuilder.Entity<UserRole>(entity => {
+                entity.ToTable("UserRole");
+                entity.HasKey(e => new { e.UserId, e.RoleId });
+                entity.Property(e => e.UserId).HasColumnName("UserID");
+                entity.Property(e => e.RoleId).HasColumnName("RoleID");
+                entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+                entity.HasOne<Role>().WithMany().HasForeignKey(e => e.RoleId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<RefreshToken>(entity => {
+                entity.ToTable("RefreshTokens");
+                entity.HasKey(e => e.TokenId);
+                entity.Property(e => e.TokenId).HasColumnName("TokenID");
+                entity.Property(e => e.UserId).HasColumnName("UserID");
+                entity.Property(e => e.Token).HasMaxLength(255).IsRequired();
+                entity.Property(e => e.IsRevoked).HasDefaultValue(false);
+                entity.HasIndex(e => e.Token).IsUnique();
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+                entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+            });
+            modelBuilder.Entity<Department>(entity => {
+                entity.ToTable("Department");
+                entity.HasKey(e => e.DepartmentId);
+                entity.Property(e => e.DepartmentName).HasMaxLength(255).IsRequired();
+                entity.Property(e => e.Description).HasMaxLength(500);
+                entity.Property(e => e.CreatedAt).HasDefaultValueSql("GETUTCDATE()");
+                entity.HasOne<Organization>().WithMany().HasForeignKey(e => e.OrganizationId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<AuditLog>(entity => {
+                entity.ToTable("AuditLog");
+                entity.HasKey(e => e.AuditLogId);
+                entity.Property(e => e.Action).HasMaxLength(100).IsRequired();
+                entity.Property(e => e.Entity).HasMaxLength(100);
+                entity.Property(e => e.IPAddress).HasMaxLength(50);
+                entity.Property(e => e.Timestamp).HasDefaultValueSql("GETUTCDATE()");
+                entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+            });
+            modelBuilder.Entity<SystemConfiguration>(entity => {
+                entity.ToTable("SystemConfiguration");
+                entity.HasKey(e => e.Key);
+                entity.Property(e => e.Key).HasMaxLength(100);
+                entity.Property(e => e.Value).IsRequired();
+                entity.Property(e => e.Description).HasMaxLength(500);
             });
 
             // Candidate Configuration
@@ -136,6 +212,9 @@ namespace SkillNet.Infrastructure.Data
                 entity.Property(e => e.LinkedInUrl).HasMaxLength(255);
                 entity.Property(e => e.City).HasMaxLength(100);
                 entity.Property(e => e.Country).HasMaxLength(100);
+                entity.Property(e => e.ApprovalStatus).HasMaxLength(20).HasDefaultValue("Draft");
+                entity.Property(e => e.RejectionReason).HasMaxLength(1000);
+                entity.HasIndex(e => e.ApprovalStatus);
             });
 
             modelBuilder.Entity<RecruiterProfile>(entity =>
@@ -160,7 +239,7 @@ namespace SkillNet.Infrastructure.Data
                 entity.HasMany(e => e.JobPosts)
                     .WithOne(e => e.RecruiterProfile)
                     .HasForeignKey(e => e.RecruiterId)
-                    .OnDelete(DeleteBehavior.Cascade);
+                    .OnDelete(DeleteBehavior.NoAction);
             });
 
             // Job / Recruiter Configuration
@@ -390,6 +469,8 @@ namespace SkillNet.Infrastructure.Data
 
                 entity.Property(e => e.Position)
                     .HasMaxLength(100);
+                entity.HasOne<User>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.NoAction);
+                entity.HasOne<Department>().WithMany().HasForeignKey(e => e.DepartmentId).OnDelete(DeleteBehavior.NoAction);
             });
 
             // InterviewAssignment Configuration

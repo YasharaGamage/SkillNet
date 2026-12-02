@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { useState, useEffect } from 'react';
 import '../AdminModule.css';
 
@@ -18,8 +19,8 @@ export default function OrganizationManagement() {
 
     const fetchData = () => {
         Promise.all([
-            fetch('/api/organization', { cache: 'no-store' }).then(res => res.json()),
-            fetch('/api/department', { cache: 'no-store' }).then(res => res.json())
+            apiFetch('/api/organization', { cache: 'no-store' }).then(res => res.json()),
+            apiFetch('/api/department', { cache: 'no-store' }).then(res => res.json())
         ]).then(([orgData, deptData]) => {
             setOrganizations(Array.isArray(orgData) ? orgData : []);
             setDepartments(Array.isArray(deptData) ? deptData : []);
@@ -34,7 +35,7 @@ export default function OrganizationManagement() {
         const method = editingOrgId ? 'PUT' : 'POST';
         const url = editingOrgId ? `/api/organization/${editingOrgId}` : '/api/organization';
 
-        fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newOrg) })
+        apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newOrg) })
             .then(async res => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message);
@@ -47,7 +48,7 @@ export default function OrganizationManagement() {
 
     const handleDeleteOrg = (id) => {
         if (!window.confirm("Delete this organization?")) return;
-        fetch(`/api/organization/${id}`, { method: 'DELETE' })
+        apiFetch(`/api/organization/${id}`, { method: 'DELETE' })
             .then(async res => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message);
@@ -61,7 +62,7 @@ export default function OrganizationManagement() {
         const method = editingDeptId ? 'PUT' : 'POST';
         const url = editingDeptId ? `/api/department/${editingDeptId}` : '/api/department';
 
-        fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ organizationId: parseInt(newDept.organizationId), departmentName: newDept.departmentName }) })
+        apiFetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ organizationId: parseInt(newDept.organizationId), departmentName: newDept.departmentName }) })
             .then(async res => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message);
@@ -74,7 +75,7 @@ export default function OrganizationManagement() {
 
     const handleDeleteDept = (id) => {
         if (!window.confirm("Delete this department?")) return;
-        fetch(`/api/department/${id}`, { method: 'DELETE' })
+        apiFetch(`/api/department/${id}`, { method: 'DELETE' })
             .then(async res => {
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.message);

@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import { useState, useEffect } from 'react';
 import '../AdminModule.css';
 
@@ -6,7 +7,7 @@ export default function SystemSettings() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('/api/systemconfiguration', { cache: 'no-store' })
+        apiFetch('/api/systemconfiguration', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => {
                 setConfigs(Array.isArray(data) ? data : []);
@@ -22,7 +23,7 @@ export default function SystemSettings() {
 
     // Function to send data to C# when Save is clicked
     const handleSave = () => {
-        fetch('/api/systemconfiguration', {
+        apiFetch('/api/systemconfiguration', {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(configs)
@@ -44,6 +45,7 @@ export default function SystemSettings() {
             </div>
 
             <div className="admin-card">
+                <p>These are stored reference settings. Runtime limits and email delivery use backend configuration; automated reminders are not implemented.</p>
                 <form onSubmit={e => e.preventDefault()} className="admin-form">
                     {configs.map((config) => (
                         <div key={config.key} className="admin-settings-row">

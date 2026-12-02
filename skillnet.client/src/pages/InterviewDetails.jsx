@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import './InterviewDetails.css';
@@ -26,7 +27,7 @@ function InterviewDetails() {
                 setLoading(true);
                 setError('');
 
-                const response = await fetch(`/api/interviews/${id}`);
+                const response = await apiFetch(`/api/interviews/${id}`);
 
                 if (!response.ok) {
                     throw new Error('Failed to load interview details from database.');
@@ -106,7 +107,7 @@ function InterviewDetails() {
                 comments: evaluation.comments
             };
 
-            const response = await fetch(`/api/interviews/${id}/evaluation`, {
+            const response = await apiFetch(`/api/interviews/${id}/evaluation`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

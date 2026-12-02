@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import { useState, useEffect } from 'react';
 import '../AdminModule.css';
 
@@ -10,28 +11,28 @@ export default function UserManagement() {
     const [editingId, setEditingId] = useState(null);
 
     const fetchUsers = () => {
-        fetch('/api/user', { cache: 'no-store' })
+        apiFetch('/api/user', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => setUsers(data))
             .catch(() => console.error("Failed to fetch users."));
     };
 
     const fetchRoles = () => {
-        fetch('/api/userrole', { cache: 'no-store' })
+        apiFetch('/api/userrole', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => setRoles(data))
             .catch(() => console.error("Failed to fetch roles."));
     };
 
     const fetchOrganizations = () => {
-        fetch('/api/organization', { cache: 'no-store' })
+        apiFetch('/api/organization', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => setOrganizations(data))
             .catch(() => console.error("Failed to fetch organizations."));
     };
 
     const fetchDepartments = () => {
-        fetch('/api/department', { cache: 'no-store' })
+        apiFetch('/api/department', { cache: 'no-store' })
             .then(res => res.json())
             .then(data => setDepartments(data))
             .catch(() => console.error("Failed to fetch departments."));
@@ -55,7 +56,7 @@ export default function UserManagement() {
             departmentId: newUser.departmentId ? parseInt(newUser.departmentId) : null,
         };
 
-        fetch(url, {
+        apiFetch(url, {
             method: method,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
@@ -70,7 +71,7 @@ export default function UserManagement() {
     };
 
     const handleToggleStatus = (id) => {
-        fetch(`/api/user/${id}/toggle-status`, { method: 'PUT' })
+        apiFetch(`/api/user/${id}/toggle-status`, { method: 'PUT' })
             .then(res => res.json())
             .then(data => {
                 alert(data.message);
@@ -82,7 +83,7 @@ export default function UserManagement() {
         const newPassword = prompt("Enter new password:");
         if (!newPassword) return;
 
-        fetch(`/api/user/${id}/reset-password`, {
+        apiFetch(`/api/user/${id}/reset-password`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ newPassword })
@@ -95,7 +96,7 @@ export default function UserManagement() {
 
     const handleDelete = (id) => {
         if (!window.confirm("Are you sure you want to completely delete this user? This cannot be undone. Consider disabling them instead.")) return;
-        fetch(`/api/user/${id}`, { method: 'DELETE' })
+        apiFetch(`/api/user/${id}`, { method: 'DELETE' })
             .then(res => res.json())
             .then(data => {
                 alert(data.message);

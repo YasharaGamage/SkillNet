@@ -37,6 +37,12 @@ namespace SkillNet.WebApi.Controllers
         {
             var job = await _jobService.GetJobByIdAsync(id);
             if (job == null) return NotFound(new { message = "Job not found." });
+            if (job.Status != "Published" && !User.IsInRole("Admin"))
+            {
+                if (!User.IsInRole("Recruiter")) return NotFound();
+                var ownJobs = await _jobService.GetRecruiterJobsAsync(GetCurrentUserId());
+                if (!ownJobs.Any(j => j.JobId == id)) return NotFound();
+            }
             return Ok(job);
         }
 
@@ -50,9 +56,9 @@ namespace SkillNet.WebApi.Controllers
                 var categories = await JobCategoryService.GetInstance().GetCategoriesAsync(connStr);
                 return Ok(categories);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                return StatusCode(500, new { error = ex.Message, stackTrace = ex.StackTrace });
+                return StatusCode(500, new { message = "Unable to load categories." });
             }
         }
 

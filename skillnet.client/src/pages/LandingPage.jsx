@@ -20,9 +20,9 @@ const LandingPage = () => {
 
             <section className="landing-hero">
                 <div className="landing-hero-content">
-                    <div className="landing-hero-badge">AI-Powered Recruitment</div>
-                    <h1>The Future of Hiring is Intelligent.</h1>
-                    <p>SkillNet connects top talent with industry-leading roles. Experience seamless resume parsing, intelligent candidate matching, and a streamlined workflow for recruiters and applicants alike.</p>
+                    <div className="landing-hero-badge">Recruitment Portfolio Demo</div>
+                    <h1>Manage Your Hiring Workflow.</h1>
+                    <p>Explore candidate profiles, job applications, and interview scheduling in this portfolio application.</p>
                     <div className="landing-hero-buttons">
                         <Link to="/register" className="btn-primary-orange">Find a Job</Link>
                         <Link to="/register" className="btn-secondary-orange">Hire Talent</Link>
@@ -31,7 +31,7 @@ const LandingPage = () => {
 
                 <div className="landing-hero-visual">
                     <div className="landing-floating-badge">
-                        ✨ 98% AI Match Accuracy
+                        Portfolio interface preview
                     </div>
                     <div className="landing-mockup-card">
                         <div className="landing-mockup-header">
@@ -42,7 +42,7 @@ const LandingPage = () => {
                                     <div className="landing-mockup-bar" style={{ width: '80px', height: '8px' }}></div>
                                 </div>
                             </div>
-                            <div className="btn-primary-orange" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', cursor: 'default' }}>Matched</div>
+                            <div className="btn-primary-orange" style={{ padding: '0.4rem 1rem', fontSize: '0.8rem', cursor: 'default' }}>Preview</div>
                         </div>
                         <div className="landing-mockup-bar orange"></div>
                         <div className="landing-mockup-bar" style={{ width: '90%' }}></div>
@@ -59,17 +59,17 @@ const LandingPage = () => {
                     <div className="landing-feature-card">
                         <div className="landing-feature-icon">01</div>
                         <h3>Smart Candidate Profiles</h3>
-                        <p>Upload a resume and let our system instantly extract skills, education, and experience to build a comprehensive digital portfolio.</p>
+                        <p>Upload a resume and maintain your skills, education, and experience in a candidate profile.</p>
                     </div>
                     <div className="landing-feature-card">
                         <div className="landing-feature-icon">02</div>
-                        <h3>AI-Driven Job Matching</h3>
-                        <p>Stop manually sifting through applications. Our algorithm ranks candidates based on exact skill gaps and experience requirements.</p>
+                        <h3>Job Search and Applications</h3>
+                        <p>Browse job postings, submit applications, and track recruitment progress.</p>
                     </div>
                     <div className="landing-feature-card">
                         <div className="landing-feature-icon">03</div>
                         <h3>Role-Based Dashboards</h3>
-                        <p>Dedicated, secure portals designed specifically for Candidates, Recruiters, Hiring Managers, and System Administrators.</p>
+                        <p>Dedicated portals designed specifically for Candidates, Recruiters, Hiring Managers, and System Administrators.</p>
                     </div>
                 </div>
             </section>

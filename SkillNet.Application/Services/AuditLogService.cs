@@ -31,21 +31,18 @@ namespace SkillNet.Application.Services
             {
                 userId = parsedId;
             }
-            else
-            {
-                userId = 1;
-            }
 
             var ipAddress = _httpContextAccessor.HttpContext?.Connection?.RemoteIpAddress?.ToString();
 
             using (SqlConnection con = new SqlConnection(_connectionString))
             {
                 string query = @"INSERT INTO AuditLog (UserId, Action, Entity, EntityId, OldValue, NewValue, Timestamp, IPAddress) 
-                                 VALUES (@UserId, @Action, @Entity, @EntityId, @OldValue, @NewValue, @Timestamp, @IPAddress)";
+                                 VALUES (COALESCE(@UserId, (SELECT UserID FROM Users WHERE Email = @ActorEmail)), @Action, @Entity, @EntityId, @OldValue, @NewValue, @Timestamp, @IPAddress)";
 
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     cmd.Parameters.AddWithValue("@UserId", userId ?? (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@ActorEmail", user?.Identity?.Name ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@Action", action);
                     cmd.Parameters.AddWithValue("@Entity", entity ?? (object)DBNull.Value);
                     cmd.Parameters.AddWithValue("@EntityId", entityId ?? (object)DBNull.Value);

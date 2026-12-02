@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { useState, useEffect } from 'react';
 import '../AdminModule.css';
 
@@ -22,7 +23,7 @@ export default function AuditLogs() {
         if (startDate) params.append('startDate', startDate);
         if (endDate) params.append('endDate', endDate);
 
-        fetch(`/api/auditlog?${params.toString()}`)
+        apiFetch(`/api/auditlog?${params.toString()}`)
             .then(res => res.json())
             .then(data => {
                 setLogs(Array.isArray(data) ? data : []);

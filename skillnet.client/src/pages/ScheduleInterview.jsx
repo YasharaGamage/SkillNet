@@ -2,6 +2,7 @@ export default function ScheduleInterview() {
     return (
         <div style={{ padding: '20px', maxWidth: '600px', margin: '0 auto' }}>
             <h2>Schedule a New Interview</h2>
+            <p>This form is a UI preview. Use the hiring dashboard to create or schedule interviews.</p>
 
             <form style={{ display: 'flex', flexDirection: 'column', gap: '15px' }}>
                 <div>
@@ -18,8 +19,8 @@ export default function ScheduleInterview() {
                     </select>
                 </div>
 
-                <button type="button" style={{ padding: '10px', background: 'blue', color: 'white' }}>
-                    Save Interview
+                <button type="button" disabled style={{ padding: '10px', background: 'blue', color: 'white' }}>
+                    Preview only
                 </button>
             </form>
         </div>

@@ -79,11 +79,11 @@ namespace SkillNet.Infrastructure.Email
             catch (Exception exception)
             {
                 _logger.LogError(
-                    "Email event {EventType} for {Recipient} failed. SMTP response: {ErrorMessage}",
+                    "Email event {EventType} for {Recipient} failed ({ExceptionType}).",
                     eventType,
                     recipientEmail,
-                    exception.Message);
-                return new EmailDeliveryResult(true, false, exception.Message);
+                    exception.GetType().Name);
+                return new EmailDeliveryResult(true, false, "SMTP delivery failed.");
             }
         }
 

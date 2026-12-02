@@ -1,0 +1,14 @@
+.git
+.vs
+**/bin
+**/obj
+**/node_modules
+**/.env
+**/.env.*
+!**/.env.example
+**/*.user
+SkillNet.WebApi/Storage/Resumes
+SkillNet.WebApi/wwwroot/uploads
+
+**/appsettings.*.local.json
+

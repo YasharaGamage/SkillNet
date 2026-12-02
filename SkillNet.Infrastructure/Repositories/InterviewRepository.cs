@@ -254,7 +254,7 @@ namespace SkillNet.Infrastructure.Repositories
                     Recommendation = @Recommendation, 
                     Comments = @Comments, 
                     SubmittedAt = @SubmittedAt 
-                    WHERE InterviewId = @InterviewId";
+                    WHERE InterviewId = @InterviewId AND InterviewerId = @InterviewerId";
                 var command = new SqlCommand(query, connection);
                 command.Parameters.AddWithValue("@InterviewerId", evaluation.InterviewerId);
                 command.Parameters.AddWithValue("@TechnicalScore", evaluation.TechnicalScore);

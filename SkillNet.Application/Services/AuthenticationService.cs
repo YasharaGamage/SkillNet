@@ -30,6 +30,8 @@ namespace SkillNet.Application.Services
 
         public string? ValidatePasswordPolicy(string password)
         {
+            if (password != null && System.Text.Encoding.UTF8.GetByteCount(password) > 72)
+                return "Password must not exceed 72 UTF-8 bytes.";
             if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
                 return "Password must be at least 8 characters long.";
 
@@ -51,6 +53,12 @@ namespace SkillNet.Application.Services
         public bool Register(RegisterRequest request, out string errorMessage)
         {
             errorMessage = string.Empty;
+
+            if (request.RoleName != "Candidate" && request.RoleName != "Recruiter")
+            {
+                errorMessage = "Public registration is limited to candidates and recruiters.";
+                return false;
+            }
 
             if (string.IsNullOrWhiteSpace(request.Email) || !EmailFormatRegex.IsMatch(request.Email))
             {
@@ -93,6 +101,12 @@ namespace SkillNet.Application.Services
                 return default;
             }
 
+            if (!string.Equals(user.Status, "Active", StringComparison.OrdinalIgnoreCase))
+            {
+                errorMessage = "Invalid email or password.";
+                return default;
+            }
+
             if (user.LockoutEnd > DateTime.UtcNow)
             {
                 var timeLeft = user.LockoutEnd.Value - DateTime.UtcNow;
@@ -124,8 +138,8 @@ namespace SkillNet.Application.Services
 
             var roles = _userService.GetUserRoles(user.UserID);
 
-            string accessToken = _jwtTokenService.GenerateAccessToken(user.Email, roles);
-            string refreshToken = _jwtTokenService.GenerateRefreshToken(user.UserID);
+            string refreshToken = _jwtTokenService.GenerateRefreshToken(user.UserID, user.PasswordHash);
+            string accessToken = _jwtTokenService.GenerateAccessToken(user.Email, roles, refreshToken);
 
             return new AuthResponse
             {

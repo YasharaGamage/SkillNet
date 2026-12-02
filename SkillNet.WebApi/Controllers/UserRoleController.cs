@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SkillNet.Domain.Entities;
@@ -6,7 +7,8 @@ namespace SkillNet.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UserRoleController : ControllerBase
+    [Authorize(Roles = "Admin")]
+public class UserRoleController : ControllerBase
     {
         private readonly string _connectionString;
 
@@ -19,11 +21,11 @@ namespace SkillNet.WebApi.Controllers
         [HttpGet]
         public IActionResult GetRoles()
         {
-            List<UserRole> roles = new List<UserRole>();
+            List<Role> roles = new List<Role>();
 
             using (SqlConnection con = new SqlConnection(_connectionString))
             {
-                string query = "SELECT RoleId, RoleName, Description, CreatedAt FROM UserRole";
+                string query = "SELECT RoleID AS RoleId, RoleName, Description, CreatedAt FROM Roles";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {
                     con.Open();
@@ -31,7 +33,7 @@ namespace SkillNet.WebApi.Controllers
                     {
                         while (reader.Read())
                         {
-                            roles.Add(new UserRole
+                            roles.Add(new Role
                             {
                                 RoleId = Convert.ToInt32(reader["RoleId"]),
                                 RoleName = reader["RoleName"].ToString() ?? "",
@@ -47,11 +49,11 @@ namespace SkillNet.WebApi.Controllers
 
         // POST: api/userrole
         [HttpPost]
-        public IActionResult CreateRole([FromBody] UserRole role)
+        public IActionResult CreateRole([FromBody] Role role)
         {
             using (SqlConnection con = new SqlConnection(_connectionString))
             {
-                string query = @"INSERT INTO UserRole (RoleName, Description) 
+                string query = @"INSERT INTO Roles (RoleName, Description)
                                  VALUES (@Name, @Desc)";
                 using (SqlCommand cmd = new SqlCommand(query, con))
                 {

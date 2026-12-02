@@ -19,6 +19,9 @@ namespace SkillNet.Domain.Entities
         public string? LinkedInUrl { get; set; }
         public string? City { get; set; }
         public string? Country { get; set; }
+        public string ApprovalStatus { get; set; } = "Draft";
+        public string? RejectionReason { get; set; }
+        public DateTime? SubmittedAt { get; set; }
+        public DateTime? ReviewedAt { get; set; }
     }
 }
-

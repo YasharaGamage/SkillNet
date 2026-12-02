@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 
@@ -9,7 +10,7 @@ const AdminDashboard = () => {
         setTestResponse('Calling API...');
         try {
             const token = localStorage.getItem('token');
-            const response = await fetch(url, {
+            const response = await apiFetch(url, {
                 headers: {
                     'Authorization': `Bearer ${token}`
                 }

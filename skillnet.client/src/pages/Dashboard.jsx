@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import React, { useState, useEffect } from 'react';
 import '../AdminModule.css';
 
@@ -13,7 +14,7 @@ export default function Dashboard() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetch('/api/dashboard/statistics')
+        apiFetch('/api/dashboard/statistics')
             .then(res => res.json())
             .then(data => {
                 setStats(data);

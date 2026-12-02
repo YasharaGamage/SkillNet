@@ -1,3 +1,4 @@
+import { apiFetch } from '../api/apiClient';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -60,7 +61,7 @@ function HiringDashboard() {
                 setLoading(true);
                 setError('');
 
-                const response = await fetch('/api/interviews');
+                const response = await apiFetch('/api/interviews');
 
                 if (!response.ok) {
                     throw new Error('Failed to load interviews from database.');
@@ -272,7 +273,7 @@ function HiringDashboard() {
 
             const method = isEditMode ? 'PUT' : 'POST';
 
-            const response = await fetch(url, {
+            const response = await apiFetch(url, {
                 method: method,
                 headers: {
                     'Content-Type': 'application/json'
@@ -338,7 +339,7 @@ function HiringDashboard() {
                 return;
             }
 
-            const response = await fetch(`/api/interviews/${interviewId}`, {
+            const response = await apiFetch(`/api/interviews/${interviewId}`, {
                 method: 'DELETE'
             });
 

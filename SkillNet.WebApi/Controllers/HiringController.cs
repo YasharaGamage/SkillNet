@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using SkillNet.WebApi.Security;
 using Microsoft.AspNetCore.Mvc;
 using SkillNet.Application.Interfaces;
 
@@ -5,6 +7,8 @@ namespace SkillNet.WebApi.Controllers
 {
     [Route("api/hiring")]
     [ApiController]
+    [Authorize(Roles = "Admin,HiringManager")]
+    [ServiceFilter(typeof(InterviewAccessFilter))]
     public class HiringController : ControllerBase
     {
         private readonly IInterviewService _service;

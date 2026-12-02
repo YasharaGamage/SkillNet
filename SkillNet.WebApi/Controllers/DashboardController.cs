@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 
@@ -5,7 +6,7 @@ namespace SkillNet.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize(Roles = "Admin")] // Temporarily disabled for frontend testing
+    [Authorize(Roles = "Admin")]
     public class DashboardController : ControllerBase
     {
         private readonly string _connectionString;
@@ -33,9 +34,10 @@ namespace SkillNet.WebApi.Controllers
                 using (SqlCommand cmd = new SqlCommand("SELECT COUNT(*) FROM Users", con))
                     totalUsers = (int)cmd.ExecuteScalar();
 
-                string rolesQuery = @"SELECT r.RoleName, COUNT(u.UserId) as Count 
+                string rolesQuery = @"SELECT r.RoleName, COUNT(u.UserID) as Count
                                       FROM Users u 
-                                      JOIN UserRole r ON u.RoleId = r.RoleId 
+                                      JOIN UserRole ur ON u.UserID = ur.UserID
+                                      JOIN Roles r ON ur.RoleID = r.RoleID
                                       GROUP BY r.RoleName";
                 using (SqlCommand cmd = new SqlCommand(rolesQuery, con))
                 using (SqlDataReader reader = cmd.ExecuteReader())

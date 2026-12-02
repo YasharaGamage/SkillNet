@@ -24,6 +24,7 @@ namespace SkillNet.WebApi.Controllers
         private readonly IEmailService _emailService = emailService;
         private readonly ILogger<AuthController> _logger = logger;
 
+        [AllowAnonymous]
         [HttpPost("register")]
         public IActionResult Register([FromBody] RegisterRequest request)
         {
@@ -33,6 +34,7 @@ namespace SkillNet.WebApi.Controllers
             return Ok(new { Message = "Registration successful!" });
         }
 
+        [AllowAnonymous]
         [HttpPost("login")]
         public IActionResult Login([FromBody] LoginRequest request)
         {
@@ -48,13 +50,14 @@ namespace SkillNet.WebApi.Controllers
 
                 return Ok(response);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-                Console.WriteLine($"Login Exception: {ex.Message}");
+                _logger.LogError("Login failed due to an internal error.");
                 return StatusCode(500, new { Message = "Internal server error. Please try again later." });
             }
         }
 
+        [AllowAnonymous]
         [HttpPost("logout")]
         public IActionResult Logout([FromBody] RefreshTokenRequest request)
         {
@@ -65,25 +68,24 @@ namespace SkillNet.WebApi.Controllers
             return Ok(new { Message = "Logged out successfully." });
         }
 
+        [AllowAnonymous]
         [HttpPost("refresh-token")]
         public IActionResult RefreshToken([FromBody] RefreshTokenRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.RefreshToken))
                 return BadRequest(new { Message = "Refresh token required." });
 
-            var userId = _jwtTokenService.ValidateRefreshToken(request.RefreshToken);
-            if (!userId.HasValue)
+            var rotation = _jwtTokenService.RotateRefreshToken(request.RefreshToken);
+            if (!rotation.HasValue)
                 return Unauthorized(new { Message = "Invalid or expired refresh token." });
 
-            var user = _userService.GetUserById(userId.Value);
+            var user = _userService.GetUserById(rotation.Value.UserId);
             if (user == null || user.Status != "Active")
                 return Unauthorized(new { Message = "User inactive or not found." });
 
-            _jwtTokenService.RevokeRefreshToken(request.RefreshToken);
-
             var roles = _userService.GetUserRoles(user.UserID);
-            string newAccessToken = _jwtTokenService.GenerateAccessToken(user.Email, roles);
-            string newRefreshToken = _jwtTokenService.GenerateRefreshToken(user.UserID);
+            string newRefreshToken = rotation.Value.Token;
+            string newAccessToken = _jwtTokenService.GenerateAccessToken(user.Email, roles, newRefreshToken);
 
             return Ok(new AuthResponse
             {
@@ -95,6 +97,7 @@ namespace SkillNet.WebApi.Controllers
             });
         }
 
+        [AllowAnonymous]
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordRequest request)
         {
@@ -128,14 +131,17 @@ namespace SkillNet.WebApi.Controllers
             return Ok(new { Message = responseMessage });
         }
 
+        [AllowAnonymous]
         [HttpPost("reset-password")]
         public IActionResult ResetPassword([FromBody] ResetPasswordRequest request)
         {
+            if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Token))
+                return BadRequest(new { Message = "Invalid email or token." });
             var user = _userService.GetUserByEmail(request.Email);
             if (user == null)
                 return BadRequest(new { Message = "Invalid email or token." });
 
-            if (user.ResetToken != request.Token || !user.ResetTokenExpiry.HasValue || user.ResetTokenExpiry.Value < DateTime.UtcNow)
+            if (user.ResetToken != JwtTokenService.HashToken(request.Token) || !user.ResetTokenExpiry.HasValue || user.ResetTokenExpiry.Value < DateTime.UtcNow)
                 return BadRequest(new { Message = "Invalid or expired token." });
 
             var policyError = _authService.ValidatePasswordPolicy(request.NewPassword);
@@ -143,7 +149,8 @@ namespace SkillNet.WebApi.Controllers
                 return BadRequest(new { Message = policyError });
 
             string newHash = _passwordHashService.HashPassword(request.NewPassword);
-            _userService.ResetPassword(user.UserID, newHash);
+            if (!_userService.ResetPassword(user.UserID, newHash, request.Token))
+                return BadRequest(new { Message = "Invalid or expired token." });
             _userService.ResetFailedAttempts(user.Email);
 
             return Ok(new { Message = "Password has been reset successfully." });

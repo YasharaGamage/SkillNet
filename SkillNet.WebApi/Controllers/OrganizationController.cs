@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using SkillNet.Application.Services;
@@ -7,7 +8,7 @@ namespace SkillNet.WebApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize(Roles = "Admin")] // Temporarily disabled for frontend testing
+    [Authorize(Roles = "Admin")]
     public class OrganizationController : ControllerBase
     {
         private readonly string _connectionString;

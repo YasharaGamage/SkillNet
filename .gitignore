@@ -14,3 +14,13 @@ node_modules/
 *.log
 
 SkillNetDocs/
+
+# Local configuration and uploaded documents
+.env
+.env.*
+!.env.example
+SkillNet.WebApi/Storage/Resumes/*
+
+# Private runtime configuration and uploaded images
+SkillNet.WebApi/appsettings.*.local.json
+SkillNet.WebApi/wwwroot/uploads/

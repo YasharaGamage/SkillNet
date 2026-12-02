@@ -1,0 +1,39 @@
+# Stage 1: Build the application
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+WORKDIR /src
+
+# Copy project files
+COPY SkillNet.Domain/SkillNet.Domain.csproj SkillNet.Domain/
+COPY SkillNet.Application/SkillNet.Application.csproj SkillNet.Application/
+COPY SkillNet.Infrastructure/SkillNet.Infrastructure.csproj SkillNet.Infrastructure/
+COPY SkillNet.WebApi/SkillNet.WebApi.csproj SkillNet.WebApi/
+
+# Restore dependencies
+RUN dotnet restore SkillNet.WebApi/SkillNet.WebApi.csproj \
+    -p:BuildFrontend=false
+
+# Copy source code
+COPY . .
+
+# Publish the backend
+RUN dotnet publish SkillNet.WebApi/SkillNet.WebApi.csproj \
+    -c Release \
+    -p:BuildFrontend=false \
+    --no-restore \
+    -o /app/publish
+
+# Stage 2: Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+
+WORKDIR /app
+
+COPY --from=build /app/publish .
+
+ENV ASPNETCORE_HTTP_PORTS=8080
+
+EXPOSE 8080
+
+USER $APP_UID
+
+ENTRYPOINT ["dotnet", "SkillNet.WebApi.dll"]
